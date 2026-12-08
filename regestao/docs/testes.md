@@ -17,5 +17,8 @@ Executado contra o servidor local e contra a URL publicada (`BASE_URL=https://�
 * **Ambiente real**: primeiro acesso cria conta; senha fraca rejeitada; senha não em texto puro; convite com código; logout/login; convite aceito; senha errada falha; ambiente real vazio.
 * **Larguras 360/390/430/768/1440**: sem rolagem horizontal nas telas principais.
 
+## Nuvem simulada (`node tests/cloud.mjs`) — 25/25 passando
+`window.claude` falso (db/user/downloads) com os dados guardados no Node: proprietária reconhecida sem senha; venda com 11 parcelas, auditoria, convite e contato enviados à base; exportação pela capacidade downloads; modo sem conexão com pendentes e reenvio; segundo aparelho com navegador vazio restaura tudo da nuvem com um único perfil de proprietária e sem hashes de senha; colaboradora vincula convite e vê só o permitido; demonstração não sincroniza. Verificação adicional no visualizador real do artefato (registro gravado, sem erros).
+
 ## Não testado automaticamente
 Instalação PWA em iOS/Android reais (verificado manifest, ícones e service worker, não o fluxo nativo); impressão de relatório em impressora física; restauração de backup (procedimento manual descrito em `backup-restauracao.md`); leitura por leitores de tela (verificados rótulos, contraste e foco, não com NVDA/VoiceOver).

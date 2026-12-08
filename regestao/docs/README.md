@@ -2,7 +2,9 @@
 
 **Inteligência. Controle. Liberdade.**
 
-**Site publicado:** https://regestao-renata.netlify.app — PWA instalável no celular (Compartilhar → Adicionar à Tela de Início no iPhone; menu → Instalar app no Android).
+**Versão em nuvem (dados sincronizados na base do artefato Claude):** https://claude.ai/artifact/3K4wdm84Gs1jJ1MNTP1v6Q — ver `docs/nuvem.md`.
+
+**Site publicado (dados só no aparelho, PWA instalável):** https://regestao-renata.netlify.app — Compartilhar → Adicionar à Tela de Início no iPhone; menu → Instalar app no Android.
 
 Plataforma privada de gestão e inteligência para a Dra. Renata: clínica, educação (RG Education), parcerias, marketing, equipe, tempo, vida pessoal e patrimônio, em seis ambientes:
 

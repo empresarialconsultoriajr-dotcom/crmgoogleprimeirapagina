@@ -50,7 +50,7 @@ p{margin:0}
 .nav a .fav.on{opacity:1;color:var(--accent)}
 .side-foot{border-top:1px solid var(--line);padding-top:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
 .main{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);height:var(--nav-h);display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-5)}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);height:calc(var(--nav-h) + var(--safe-t));display:flex;align-items:center;gap:var(--sp-3);padding:var(--safe-t) var(--sp-5) 0}
 .topbar .title{font-family:var(--font-display);font-size:1.3rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar .spacer{flex:1}
 .content{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-5);max-width:1480px;width:100%;margin:0 auto;padding-bottom:calc(var(--sp-7) + 72px + var(--safe-b))}
@@ -165,8 +165,8 @@ tr.total td{font-weight:700;border-top:2px solid var(--line-strong)}
 .modal-foot{display:flex;gap:var(--sp-2);justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--surface);padding-top:var(--sp-2)}
 .tip{position:relative}
 .tip:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--line-strong);padding:6px 10px;border-radius:var(--r-sm);font-size:var(--fs-xs);white-space:nowrap;z-index:50;color:var(--text)}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:var(--fs-sm)}
-.kv dt{color:var(--text-3)} .kv dd{margin:0;text-align:right;font-weight:600}
+.kv{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:6px 16px;font-size:var(--fs-sm)}
+.kv dt{color:var(--text-3)} .kv dd{margin:0;text-align:right;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .timeline{display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line-strong);padding-left:14px;margin-left:6px}
 .timeline li{list-style:none;position:relative;font-size:var(--fs-sm)}
 .timeline li::before{content:"";position:absolute;left:-18px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--accent)}

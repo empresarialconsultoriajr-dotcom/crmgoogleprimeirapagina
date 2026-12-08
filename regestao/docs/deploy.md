@@ -37,7 +37,10 @@ Qualquer hospedagem estática serve (Vercel, Cloudflare Pages, GitHub Pages, S3+
 ## Variáveis e segredos
 Nenhum segredo é necessário na versão atual. Para Supabase: `SUPABASE_URL` e `SUPABASE_ANON_KEY` (públicos por design; a segurança vem do RLS). Nunca colocar service-role key no front-end.
 
-## Publicação atual
+## Versão em nuvem (artefato Claude)
+Publicada a partir de `regestao/app` como artefato com as capacidades `db`, `user` e `downloads` (regras owner-only nas coleções privadas). Link: https://claude.ai/artifact/3K4wdm84Gs1jJ1MNTP1v6Q. Para atualizar: republicar os arquivos de `regestao/app` no mesmo artefato (os dados na base são preservados entre versões).
+
+## Publicação atual (Netlify)
 * **URL**: https://regestao-renata.netlify.app (HTTPS, HSTS, cabeçalhos de segurança e CSP ativos).
 * Projeto Netlify `regestao-renata` (time `empresarialconsultoriajr`), publicado por upload direto em 08/12/2026 a partir deste repositório, usando o `netlify.toml` da raiz (`publish = "regestao/app"`).
 * Verificação feita na URL publicada: 53/53 verificações E2E (Playwright/Chromium), manifest, service worker e ícones servidos com os tipos corretos, sem erros de console a 390 px e 1440 px.

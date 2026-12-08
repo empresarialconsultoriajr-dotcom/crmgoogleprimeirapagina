@@ -15,7 +15,29 @@ export async function hashPassword(password, saltB64 = null) {
   return { hash: b64(bits), salt: b64(salt) };
 }
 function load(k) { try { return JSON.parse(globalGet(k) || '[]'); } catch { return []; } }
-function save(k, v) { globalSet(k, JSON.stringify(v)); }
+// Ao salvar, carimba updatedAt nos registros alterados (necessário para a fusão entre aparelhos na nuvem) e avisa a camada de nuvem.
+function save(k, v) {
+  const prev = load(k); const stamped = v.map((r) => { const p = prev.find((x) => x.id === r.id); if (p && JSON.stringify(p) === JSON.stringify(r)) return r; return { ...r, updatedAt: nowISO() }; });
+  globalSet(k, JSON.stringify(stamped)); try { window.dispatchEvent(new CustomEvent('rg:kv', { detail: { key: k } })); } catch {}
+}
+export const KV_SYNC_KEYS = [USERS_KEY, INVITES_KEY];
+// Acesso pela identidade Claude (modo nuvem): a proprietária do artefato é reconhecida automaticamente; os demais entram com o código de convite.
+export function userByCloudId(cloudId) { return cloudId ? publicUser(users().find((u) => u.cloudId === cloudId && u.active) || null) : null; }
+export function ensureCloudOwner(cloudId) {
+  const found = users().find((u) => u.role === 'owner' && u.active);
+  if (found) { if (found.cloudId !== cloudId) save(USERS_KEY, users().map((u) => (u.id === found.id ? { ...u, cloudId } : u))); return publicUser({ ...found, cloudId }); }
+  const u = { id: uid(), name: 'Dra. Renata', email: '', role: 'owner', cloudId, active: true, createdAt: nowISO(), mfa: false, authMode: 'claude' };
+  save(USERS_KEY, [...users(), u]); return publicUser(u);
+}
+export function acceptInviteCloud({ code, cloudId }) {
+  if (!cloudId) throw new Error('Identidade da conta Claude indisponível.');
+  const inv = invites().find((i) => i.code === code.trim().toUpperCase() && !i.usedAt && !i.revokedAt);
+  if (!inv) throw new Error('Convite inválido ou já utilizado.');
+  if (new Date(inv.expiresAt) < new Date()) throw new Error('Convite expirado.');
+  const u = { id: uid(), name: inv.name, email: inv.email, role: inv.role, cloudId, active: true, createdAt: nowISO(), invitedBy: inv.createdBy, authMode: 'claude' };
+  save(USERS_KEY, [...users(), u]); save(INVITES_KEY, invites().map((i) => (i.id === inv.id ? { ...i, usedAt: nowISO(), usedBy: u.id } : i)));
+  return publicUser(u);
+}
 export const users = () => load(USERS_KEY);
 export const invites = () => load(INVITES_KEY);
 export function hasOwner() { return users().some((u) => u.role === 'owner' && u.active); }
@@ -83,6 +105,7 @@ export async function recoverWithCode({ email, code, password }) {
 }
 export function updateProfile(userId, patch) { const allowed = (({ name, email, photo, mfa }) => ({ name, email, photo, mfa }))(patch); Object.keys(allowed).forEach((k) => allowed[k] === undefined && delete allowed[k]); save(USERS_KEY, users().map((u) => (u.id === userId ? { ...u, ...allowed } : u))); }
 export function publicUser(u) { if (!u) return null; const { passwordHash, salt, recovery, ...rest } = u; return rest; }
+export function stripSecrets(arr) { return (arr || []).map((u) => { const { passwordHash, salt, recovery, ...rest } = u; return rest; }); }
 export function allUsersPublic() { return users().map(publicUser); }
 // Personas da demonstração (sem senha; identificadas permanentemente como demo)
 export const DEMO_USERS = [

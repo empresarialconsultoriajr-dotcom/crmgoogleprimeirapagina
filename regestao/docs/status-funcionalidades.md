@@ -43,7 +43,8 @@ Classificação do requisito: **E** explícito na especificação · **I** infer
 | Onboarding 13 passos com detecção automática | 🟡 | E | |
 | Modo demonstração separado e rotulado; reset | ✅ | E | |
 | Backup/restauração JSON | 🟡 | E | |
-| Supabase (schema, RLS, trigger de auditoria) | 🔌 | E | Migração pronta, não aplicada (sem credenciais) |
+| Sincronização em nuvem (base do artefato Claude, multi-aparelho, fila offline, identidade Claude) | ✅ | E | 25 testes com nuvem simulada + verificação no visualizador real; ver `nuvem.md` |
+| Supabase (schema, RLS, trigger de auditoria) | 🔌 | E | Migração pronta, não aplicada (sem credenciais); alternativa para RBAC estrito no servidor |
 | Integrações WhatsApp Business API, Instagram, Google Agenda, Mercado Pago/Stone, Open Finance, e-mail, Google Sheets | 🔌 | E | Tela de integrações lista o que cada uma exige; nenhuma conectada |
 | Importação de planilhas existentes (CSV) para pacientes/vendas | 🟡 | I | Conciliação importa extrato; cadastro em massa via CSV genérico não incluído ⛔ |
 | Multi-unidade | 🟡 | E | Campo `unitId` e tabela `units`; interface opera uma unidade |

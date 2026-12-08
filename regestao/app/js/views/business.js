@@ -1,6 +1,6 @@
 // Business: financeiro da clínica, contas a pagar, fluxo, controladoria, rentabilidade, procedimentos, estoque, fornecedores, conciliação, fechamento.
 import { h, raw, esc } from '../ui/dom.js';
-import { kpi, card, chip, progress, tabs, table, kv, statusChip, notice, periodBar, empty, modal, openForm, toast, confirmDialog, money, closeModal, exportOrShow, pctChip } from '../ui/components.js';
+import { kpi, card, chip, progress, tabs, table, kv, statusChip, notice, periodBar, empty, modal, openForm, toast, confirmDialog, money, closeModal, exportOrShow, pctChip, safePrint } from '../ui/components.js';
 import { chart } from '../ui/charts.js';
 import { crudView } from '../ui/crud.js';
 import { fmt, fmtPct, fmtNumber, pct, sum, fmtInput } from '../core/money.js';
@@ -132,7 +132,7 @@ export const controladoria = {
       ${card('Despesas por categoria (competência)', chart({ type: 'hbars', items: Fin.expensesByCategory(db, r, { paidOnly: false }).map((c) => ({ label: c.category, value: c.cents })), unit: 'brl', mono: true }))}`;
   },
   actions: {
-    drill(id, _, ctx) { drilldown(ctx, id); return 'noRender'; }, print() { window.print(); return 'noRender'; },
+    drill(id, _, ctx) { drilldown(ctx, id); return 'noRender'; }, print() { safePrint(); return 'noRender'; },
     taxes(_, __, ctx) { openForm({ title: 'Premissas da DRE gerencial', fields: [{ name: 'taxPct', label: 'Deduções sobre receita (%)', type: 'number', default: ctx.db.setting('taxPct', 6), step: 0.1, required: true }, { name: 'provisionPct', label: 'Provisões sobre receita líquida (%)', type: 'number', default: ctx.db.setting('provisionPct', 0), step: 0.1 }], onSubmit: (v) => { ctx.db.setSetting('taxPct', v.taxPct); ctx.db.setSetting('provisionPct', v.provisionPct || 0); toast('Premissas atualizadas.', 'good'); } }); return 'noRender'; },
   },
 };

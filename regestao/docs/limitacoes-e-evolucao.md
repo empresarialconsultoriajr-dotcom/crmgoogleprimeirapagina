@@ -1,8 +1,8 @@
 # Limitações conhecidas e plano de evolução
 
 ## Limitações desta versão
-1. **Persistência local**: dados vivem no navegador do aparelho. Sem sincronização entre celular e computador até ativar o Supabase. Backup manual obrigatório.
-2. **Autenticação local**: forte contra uso casual, não contra acesso técnico ao aparelho. Sem MFA. Sem recuperação por e-mail.
+1. **Persistência**: na versão em nuvem (artefato Claude) os dados ficam na base do artefato e sincronizam entre aparelhos; no site Netlify ficam só no aparelho (backup manual). Escritas simultâneas no mesmo registro: vence a última.
+2. **Autenticação**: na nuvem, pela conta Claude (2 fatores e recuperação pelo claude.ai); no site, conta local com senha, sem MFA. A matriz fina de permissões é aplicada pelo app; na base, a plataforma garante compartilhamento controlado e coleções privadas exclusivas da dona.
 3. **Integrações externas não configuradas**: WhatsApp, Instagram, Google Agenda, adquirentes, Open Finance, e-mail. O sistema registra tudo manualmente e explica o que cada integração exige.
 4. **RG Intelligence é baseada em regras**: responde com indicadores calculados e fontes; não interpreta linguagem livre além do catálogo de perguntas. Isso é declarado na tela.
 5. **Importação em massa**: só extrato bancário (CSV/OFX). Pacientes/vendas históricos devem ser lançados ou importados em uma fase posterior.

@@ -1,7 +1,7 @@
 // Service worker: cacheia apenas a casca do aplicativo (HTML, CSS, JS, ícones, fontes). Dados ficam no localStorage e nunca passam pelo cache.
-const VERSION = 'rg-v1.0.1';
+const VERSION = 'rg-v1.1.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './css/tokens.css', './css/app.css', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
-  './js/boot.js', './js/main.js', './js/app.js', './js/core/money.js', './js/core/dates.js', './js/core/schema.js', './js/core/permissions.js', './js/core/store.js', './js/core/auth.js', './js/core/db.js',
+  './js/boot.js', './js/main.js', './js/app.js', './js/core/money.js', './js/core/dates.js', './js/core/schema.js', './js/core/permissions.js', './js/core/store.js', './js/core/auth.js', './js/core/db.js', './js/core/cloud.js',
   './js/domain/finance.js', './js/domain/procedures.js', './js/domain/goals.js', './js/domain/courses.js', './js/domain/personal.js', './js/domain/time.js', './js/domain/metrics.js', './js/domain/healthscore.js', './js/domain/alerts.js', './js/domain/intelligence.js', './js/domain/reports.js', './js/domain/seed.js',
   './js/ui/dom.js', './js/ui/components.js', './js/ui/charts.js', './js/ui/crud.js',
   './js/views/index.js', './js/views/auth.js', './js/views/forms.js', './js/views/quick.js', './js/views/search.js', './js/views/exec.js', './js/views/business.js', './js/views/ops.js', './js/views/growth.js', './js/views/private.js', './js/views/intel.js'];

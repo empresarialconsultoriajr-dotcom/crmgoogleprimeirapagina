@@ -102,4 +102,11 @@ export function downloadText(filename, text, mime = 'text/plain') {
   try { const blob = new Blob([text], { type: mime + ';charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); return true; } catch { return false; }
 }
 export async function copyText(text) { try { await navigator.clipboard.writeText(text); toast('Copiado para a área de transferência.', 'good'); return true; } catch { modal({ title: 'Copie o texto', body: `<textarea class="input" rows="12" readonly>${esc(text)}</textarea>` }); return false; } }
-export function exportOrShow(filename, text, mime) { if (!downloadText(filename, text, mime)) modal({ title: filename, body: `<p class="muted small">Seu navegador bloqueou o download. Copie o conteúdo:</p><textarea class="input" rows="12" readonly>${esc(text)}</textarea>`, footer: `<button class="btn" data-close>Fechar</button>` }); }
+const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+export function safePrint() { if (inClaude()) { toast('A impressão não está disponível dentro do Claude. Exporte o relatório ou abra o sistema pelo site publicado para imprimir.', 'warn'); return false; } try { window.print(); return true; } catch { toast('Impressão indisponível neste navegador.', 'warn'); return false; } }
+export function exportOrShow(filename, text, mime) {
+  if (inClaude()) { window.claude.use('downloads').then((d) => d ? d.save({ filename, data: text }).catch(() => showCopy(filename, text)) : showCopy(filename, text)); return; }
+  if (!downloadText(filename, text, mime)) showCopy(filename, text);
+}
+function showCopy(filename, text) { modal({ title: filename, body: `<p class="muted small">Download não disponível aqui. Copie o conteúdo:</p><textarea class="input" rows="12" readonly>${esc(text)}</textarea>`, footer: `<button class="btn" data-close>Fechar</button>` }); }
+export function exportOrShowLegacy(filename, text, mime) { if (!downloadText(filename, text, mime)) modal({ title: filename, body: `<p class="muted small">Seu navegador bloqueou o download. Copie o conteúdo:</p><textarea class="input" rows="12" readonly>${esc(text)}</textarea>`, footer: `<button class="btn" data-close>Fechar</button>` }); }

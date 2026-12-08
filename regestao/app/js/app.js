@@ -1,5 +1,6 @@
 // Casca do aplicativo: roteador por hash, navegação por ambientes, filtros globais, ação rápida, busca universal, sessão.
-import { db, isDemo, resolveSession, setDemoPersona, demoPersona, setWorkspace, activeWorkspace, getCurrentUser } from './core/db.js';
+import { db, isDemo, resolveSession, setDemoPersona, demoPersona, setWorkspace, activeWorkspace, getCurrentUser, isCloudAuth } from './core/db.js';
+import { cloud, initCloud, onCloudChange, cloudStatusLabel, cloudSyncNow } from './core/cloud.js';
 import { logout, DEMO_USERS, hasOwner } from './core/auth.js';
 import { can, allowedGroups, ROLES } from './core/permissions.js';
 import { periodRange, todayISO } from './core/dates.js';
@@ -25,7 +26,13 @@ export const NAV = [
 const FAV_KEY = 'rg:favorites'; const THEME_KEY = 'rg:theme'; const SIDE_KEY = 'rg:side';
 const ctx = { db, user: null, periodKey: 'month', custom: null, get period() { return periodRange(this.periodKey, todayISO(), this.custom); }, state: {}, can: (a, g, o) => can(getCurrentUser(), a, g, o), nav: (hash) => { location.hash = hash; }, rerender: () => render(), view: null, params: {} };
 function favorites() { try { return JSON.parse(globalGet(FAV_KEY) || '[]'); } catch { return []; } }
-function route() { const hsh = (location.hash || '#inicio').slice(1).split('?'); return { name: hsh[0] || 'inicio', params: Object.fromEntries(new URLSearchParams(hsh[1] || '')) }; }
+let memParams = { name: '', params: {} };
+function route() {
+  const hsh = (location.hash || '#inicio').slice(1).split('?'); const name = hsh[0] || 'inicio';
+  if (hsh[1]) { memParams = { name, params: Object.fromEntries(new URLSearchParams(hsh[1])) }; try { history.replaceState(null, '', '#' + name); } catch {} }
+  else if (memParams.name !== name) memParams = { name, params: {} };
+  return { name, params: memParams.params };
+}
 function visibleNav(user) { return NAV.map((g) => ({ ...g, items: g.items.filter(([k]) => { const v = VIEWS[k]; return v && (!v.group || can(user, 'view', v.group)) && (!v.visible || v.visible(user)); }) })).filter((g) => g.items.length); }
 function shell(user) {
   const nav = visibleNav(user); const favs = favorites(); const r = route();
@@ -35,10 +42,11 @@ function shell(user) {
   const bottom = `<nav class="bottomnav" aria-label="Navegação rápida"><a href="#inicio" class="${r.name === 'inicio' ? 'active' : ''}">${icon('home').__raw}Início</a><a href="#agenda" class="${r.name === 'agenda' ? 'active' : ''}">${icon('cal').__raw}Agenda</a><a href="#" class="fab-slot" data-act="quick" aria-label="Lançamento rápido"><span class="fab">+</span></a><a href="#inteligencia" class="${r.name === 'inteligencia' ? 'active' : ''}">${icon('spark').__raw}RG Intel</a><a href="#" data-act="menu">${icon('menu').__raw}Módulos</a></nav>`;
   const drawer = `<div class="drawer-backdrop" data-act="closeMenu"></div><div class="drawer" id="drawer"><div class="brand"><div class="mono">RG</div><div class="txt"><div class="name">Regestão Renata</div><div class="sub">${isDemo() ? 'Demonstração' : 'Operação real'}</div></div></div><nav class="nav" aria-label="Todos os módulos">${nav.map((g) => `<div class="nav-group"><div class="eyebrow">${esc(g.env)}</div>${navHTML(g.items)}</div>`).join('')}</nav><div class="side-foot"><a href="#perfil" class="btn ghost sm">Perfil</a><button class="btn ghost sm" data-act="logout">Sair</button></div></div>`;
   const notif = db.canRead('notifications') ? db.all('notifications').filter((n) => !n.read && (!n.toUserId || n.toUserId === user.id || (n.toUserId === 'owner' && user.role === 'owner'))).length : 0;
-  const top = `<header class="topbar"><button class="btn ghost icon only-mobile" data-act="menu" aria-label="Abrir módulos">${icon('menu').__raw}</button><div class="title" id="page-title"></div><div class="spacer"></div><button class="btn ghost icon" data-act="search" aria-label="Busca universal (Ctrl+K)" title="Buscar (Ctrl+K)">${icon('search').__raw}</button><button class="btn ghost icon" data-act="notif" aria-label="Notificações" title="Notificações" style="position:relative">${icon('bell').__raw}${notif ? `<span class="chip gold" style="position:absolute;top:-2px;right:-4px;padding:0 6px;font-size:10px">${notif}</span>` : ''}</button><button class="btn ghost icon" data-act="theme" aria-label="Alternar tema" title="Tema">${icon('sun').__raw}</button>${isDemo() ? `<select class="input hide-mobile" data-act-change="persona" aria-label="Perfil da demonstração" style="width:auto;min-height:36px;padding:4px 10px">${DEMO_USERS.map((u) => `<option value="${u.id}" ${u.id === user.id ? 'selected' : ''}>${esc(u.name)} · ${esc(ROLES[u.role].label)}</option>`).join('')}</select>` : ''}<button class="btn ghost sm hide-mobile" data-act="logout">Sair</button></header>`;
+  const top = `<header class="topbar"><button class="btn ghost icon only-mobile" data-act="menu" aria-label="Abrir módulos">${icon('menu').__raw}</button><div class="title" id="page-title"></div><div class="spacer"></div><button class="btn ghost icon" data-act="search" aria-label="Busca universal (Ctrl+K)" title="Buscar (Ctrl+K)">${icon('search').__raw}</button><button class="btn ghost icon" data-act="notif" aria-label="Notificações" title="Notificações" style="position:relative">${icon('bell').__raw}${notif ? `<span class="chip gold" style="position:absolute;top:-2px;right:-4px;padding:0 6px;font-size:10px">${notif}</span>` : ''}</button><button class="btn ghost icon" data-act="theme" aria-label="Alternar tema" title="Tema">${icon('sun').__raw}</button>${isDemo() ? `<select class="input hide-mobile" data-act-change="persona" aria-label="Perfil da demonstração" style="width:auto;min-height:36px;padding:4px 10px">${DEMO_USERS.map((u) => `<option value="${u.id}" ${u.id === user.id ? 'selected' : ''}>${esc(u.name)} · ${esc(ROLES[u.role].label)}</option>`).join('')}</select>` : ''}${cloudChip()}${isCloudAuth() && !isDemo() ? '' : '<button class="btn ghost sm hide-mobile" data-act="logout">Sair</button>'}</header>`;
   const ribbon = isDemo() ? `<div class="demo-ribbon">Modo demonstração · dados fictícios · separado da operação real · <button class="btn ghost sm" data-act="toReal" style="min-height:22px;padding:0 8px;color:inherit;text-decoration:underline">ir para operação real</button></div>` : '';
   return `<div class="app ${globalGet(SIDE_KEY) === '1' ? 'collapsed' : ''}">${side}<div class="main">${ribbon}${top}<main class="content" id="content" tabindex="-1"></main></div>${bottom}${drawer}<button class="fab-desktop" data-act="quick" aria-label="Lançamento rápido" title="Lançamento rápido (N)">+</button></div>`;
 }
+function cloudChip() { if (!cloud.available || isDemo()) return ''; const m = cloud.mode; const cls = m === 'ready' && !cloud.pending ? 'good' : m === 'error' ? 'bad' : m === 'off' ? '' : 'warn'; return `<button class="btn ghost sm cloud-chip" data-act="cloudInfo" aria-label="Estado da nuvem" title="${esc(cloudStatusLabel())}">${icon('cloud').__raw}<span class="chip ${cls}" id="cloud-state" style="margin-left:4px">${esc(cloudStatusLabel())}</span></button>`; }
 function userAvatar(user) { if (user.photo) return `<img src="${user.photo}" alt="">`; return esc(user.name.split(' ').filter((x) => x.length > 2).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || 'RG'); }
 let shellRendered = false; let currentViewKey = null;
 export function render() {
@@ -70,10 +78,12 @@ const GLOBAL = {
   search() { universalSearch(ctx); },
   notif() { const n = db.all('notifications').filter((x) => !x.toUserId || x.toUserId === ctx.user.id || (x.toUserId === 'owner' && ctx.user.role === 'owner')).slice(-20).reverse(); modal({ title: 'Notificações', body: n.length ? `<div class="cards-list">${n.map((x) => `<div class="rec" style="cursor:default"><div class="meta"><div class="t">${esc(x.title)}</div><div class="s">${esc(x.body || '')}</div><div class="s faint">${esc(x.source || '')}</div></div>${x.read ? '' : `<button class="btn sm" data-act="readNotif" data-arg="${x.id}">Lida</button>`}</div>`).join('')}</div>` : '<p class="muted">Nenhuma notificação.</p>', footer: '<button class="btn" data-close>Fechar</button>' }); },
   readNotif(id) { db.update('notifications', id, { read: true }); closeModal(); shellRendered = false; render(); },
-  logout() { if (isDemo()) { setDemoPersona(''); } else logout(); shellRendered = false; location.hash = '#inicio'; render(); },
+  logout() { if (isDemo()) { setDemoPersona(''); } else if (isCloudAuth()) { toast('Na nuvem, o acesso é feito pela sua conta Claude: saia da conta Claude para encerrar.', 'info'); return 'noRender'; } else logout(); shellRendered = false; location.hash = '#inicio'; render(); },
   persona(id) { setDemoPersona(id); shellRendered = false; window.dispatchEvent(new Event('rg:render')); return 'noRender'; },
-  toReal() { setWorkspace('real'); location.reload(); },
-  toDemo() { setWorkspace('demo'); location.reload(); },
+  toReal() { switchTo('real'); return 'noRender'; },
+  toDemo() { switchTo('demo'); return 'noRender'; },
+  cloudInfo() { const rows = [['Estado', cloudStatusLabel()], ['Identidade', cloud.identity ? (cloud.identity.isOwner ? 'Proprietária do artefato (conta Claude)' : 'Conta Claude convidada') : '—'], ['Pendentes de envio', String(cloud.pending)], ['Última leitura da nuvem', cloud.lastPullAt ? new Date(cloud.lastPullAt).toLocaleString('pt-BR') : '—'], ['Último envio', cloud.lastPushAt ? new Date(cloud.lastPushAt).toLocaleString('pt-BR') : '—']]; if (cloud.error) rows.push(['Detalhe', cloud.error]); modal({ title: 'Base de dados em nuvem', body: `<p class="small muted">Tudo o que é lançado na operação real é gravado neste aparelho e enviado à base de dados do artefato Claude. Ao abrir em outro aparelho com a mesma conta, os dados são lidos da nuvem.</p><dl class="kv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`, footer: `<button class="btn" data-close>Fechar</button><button class="btn primary" data-act="cloudSync" data-close>Sincronizar agora</button>` }); return 'noRender'; },
+  cloudSync() { toast('Sincronizando…', 'info'); cloudSyncNow().then(() => { toast(cloudStatusLabel(), cloud.mode === 'ready' ? 'good' : 'warn'); render(); }); return 'noRender'; },
   reload() { render(); },
   period(k) { ctx.periodKey = k; if (k === 'custom' && !ctx.custom) ctx.custom = { start: periodRange('month').start, end: todayISO() }; render(); },
   customStart(v) { ctx.custom = { ...(ctx.custom || {}), start: v }; render(); }, customEnd(v) { ctx.custom = { ...(ctx.custom || {}), end: v }; render(); },
@@ -91,17 +101,26 @@ function wire() {
   document.addEventListener('change', (e) => { const el = e.target.closest('[data-act-change]'); if (!el) return; const name = el.dataset.actChange.split(':')[0]; const view = VIEWS[ctx.view]; const fn = (view && view.actions && view.actions[name]) || GLOBAL[name]; if (!fn) return; try { const r = fn(el.value, el, ctx, e); if (r !== 'noRender') render(); } catch (err) { toast(err.message, 'bad'); } });
   let inputT; document.addEventListener('input', (e) => { const el = e.target.closest('[data-act-input]'); if (!el) return; const name = el.dataset.actInput; const view = VIEWS[ctx.view]; const fn = (view && view.actions && view.actions[name]); if (!fn) return; clearTimeout(inputT); inputT = setTimeout(() => { fn(el.value, el, ctx, e); const pos = el.selectionStart; render(); const again = document.querySelector(`[data-act-input="${name}"]`); if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} } }, 220); });
   window.addEventListener('hashchange', () => { GLOBAL.closeMenu(); closeModal(); render(); });
+  window.addEventListener('rg:workspace', () => { shellRendered = false; setDemoPersona(''); bootstrapDemo(); location.hash = '#inicio'; window.dispatchEvent(new Event('rg:render')); });
   window.addEventListener('rg:render', () => { shellRendered = false; db.setActorProvider(() => getCurrentUser()); resolveSession(); intelligenceCycle(); render(); });
   db.subscribe(() => { if (document.getElementById('modal') && !document.getElementById('modal').dataset.live) return; render(); });
 }
+function switchTo(ws) { if (activeWorkspace() === ws) return; setWorkspace(ws); shellRendered = false; setDemoPersona(''); bootstrapDemo(); location.hash = '#inicio'; window.dispatchEvent(new Event('rg:render')); if (ws === 'real' && cloud.mode !== 'off') cloudSyncNow(); }
 function bootstrapDemo() { if (isDemo() && (!db.setting('seededAt') || (db.setting('demoVersion') || 1) < 2)) { if (db.setting('seededAt')) db.clear(); const prev = db.actor; db.setActorProvider(() => DEMO_USERS[0]); seedDemo(db); db.setActorProvider(() => getCurrentUser()); } }
 function intelligenceCycle() { const u = getCurrentUser(); if (!u) return; try { if (can(u, 'view', 'intel')) { const asOwner = u.role === 'owner'; syncAlerts(db); if (asOwner) { syncAnomalies(db); runAutomations(db); } } } catch (e) { console.warn('ciclo de inteligência', e); } }
-export function start() {
+export async function start() {
   const theme = globalGet(THEME_KEY); if (theme) document.documentElement.dataset.theme = theme;
+  if (cloud.available && !globalGet('rg:workspace')) { setWorkspace('real'); }
   bootstrapDemo(); wire();
+  if (cloud.available) {
+    const root = document.getElementById('app'); root.innerHTML = `<div class="boot"><div class="mono">RG</div><div class="small">Conectando à base de dados em nuvem…</div><div class="small faint" style="margin-top:6px">Operação real sincronizada com a sua conta Claude</div></div>`;
+    let lastMode = cloud.mode;
+    onCloudChange((c) => { const el = document.getElementById('cloud-state'); if (el) { el.textContent = cloudStatusLabel(); el.className = 'chip ' + (c.mode === 'ready' && !c.pending ? 'good' : c.mode === 'error' ? 'bad' : c.mode === 'off' ? '' : 'warn'); } if (c.mode !== lastMode) { lastMode = c.mode; if (c.mode !== 'connecting') window.dispatchEvent(new Event('rg:render')); } });
+    await initCloud(db);
+  }
   const u = resolveSession(); if (u) { db.setActorProvider(() => getCurrentUser()); intelligenceCycle(); }
   render();
   db.subscribe(() => { clearTimeout(intelligenceCycle.t); intelligenceCycle.t = setTimeout(() => { const before = JSON.stringify(db.all('alerts').map((a) => a.key + a.status)); intelligenceCycle(); }, 400); });
-  if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__ARTIFACT_FRAME__) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !cloud.available) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
 }
 export { ctx };

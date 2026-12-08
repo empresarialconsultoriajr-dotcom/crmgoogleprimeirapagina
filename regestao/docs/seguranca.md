@@ -12,6 +12,11 @@
 * Cabeçalhos HTTP (Netlify): `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritivo, CSP limitando scripts à própria origem.
 * Cartões: só os 4 últimos dígitos são aceitos; números completos são rejeitados.
 
+## Versão em nuvem (artefato Claude)
+* Autenticação pela conta Claude (login, MFA e recuperação pelo claude.ai); a dona do artefato é a proprietária; colaboradores precisam ser compartilhados (Contributor) **e** vincular o convite.
+* Regras na base: coleções privadas e Renata Time só a dona lê/escreve; demais coleções: quem tem o artefato compartilhado com permissão de escrita. Sem hashes de senha na base.
+* Ver `nuvem.md` para limites (last-writer-wins, cota de documentos, RBAC fino aplicado pelo app).
+
 ## Limites da versão local (honestamente)
 * **Autenticação é local ao navegador**: protege contra uso casual do aparelho, não contra quem tem acesso técnico ao dispositivo desbloqueado. Dados não são criptografados em repouso pelo app.
 * **Sem MFA, sem recuperação por e-mail/SMS** (não há servidor).
