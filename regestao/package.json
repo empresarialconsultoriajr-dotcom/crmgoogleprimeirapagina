@@ -1,0 +1,12 @@
+{
+  "name": "regestao-renata",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RG | Regestão Renata — Private Intelligence & Management System (PWA estática, sem build)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "npx http-server app -p 8080 -c-1",
+    "e2e": "node tests/e2e.mjs"
+  }
+}

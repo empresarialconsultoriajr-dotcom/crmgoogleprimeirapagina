@@ -1,0 +1,24 @@
+{
+  "name": "RG | Regestão Renata",
+  "short_name": "Regestão",
+  "description": "Private Intelligence & Management System — Inteligência. Controle. Liberdade.",
+  "start_url": "./index.html#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "lang": "pt-BR",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Ação rápida", "url": "./index.html#inicio?quick=1", "description": "Registrar venda, recebimento, despesa ou agendamento" },
+    { "name": "Fechamento diário", "url": "./index.html#fechamento" },
+    { "name": "Decision Center", "url": "./index.html#decisoes" }
+  ]
+}

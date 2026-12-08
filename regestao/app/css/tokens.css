@@ -1,0 +1,67 @@
+/* RG | REGESTÃO RENATA — Design tokens
+   Layout: casca de aplicativo; sidebar recolhível no desktop, barra inferior no celular; conteúdo em grade de cards densos. */
+:root {
+  color-scheme: dark;
+  --obsidian: #101010;
+  --graphite: #19191B;
+  --graphite-2: #202024;
+  --graphite-3: #2A2A2F;
+  --champagne: #C6A875;
+  --champagne-soft: rgba(198,168,117,.14);
+  --ivory: #F8F7F4;
+  --platinum: #B7B7BD;
+  --platinum-dim: #7E7E86;
+  --emerald: #287D65;
+  --emerald-soft: rgba(40,125,101,.18);
+  --burgundy: #A64D58;
+  --burgundy-soft: rgba(166,77,88,.18);
+  --amber: #C49540;
+  --amber-soft: rgba(196,149,64,.16);
+
+  --bg: var(--obsidian);
+  --surface: var(--graphite);
+  --surface-2: var(--graphite-2);
+  --surface-3: var(--graphite-3);
+  --line: rgba(255,255,255,.08);
+  --line-strong: rgba(255,255,255,.16);
+  --text: var(--ivory);
+  --text-2: var(--platinum);
+  --text-3: var(--platinum-dim);
+  --accent: var(--champagne);
+  --accent-ink: #1A1508;
+  --good: #3AA584;
+  --warn: #D1A24E;
+  --bad: #C9626E;
+  --info: #6F95C9;
+
+  /* séries de gráficos (validadas para superfície escura) */
+  --s1: #C49540; --s2: #2FA17C; --s3: #5C8BC7; --s4: #C25C6B; --s5: #9A7FD1;
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: .72rem; --fs-sm: .82rem; --fs-md: .94rem; --fs-lg: 1.1rem; --fs-xl: 1.45rem; --fs-2xl: 1.9rem; --fs-3xl: 2.5rem;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+  --nav-h: 64px; --side-w: 264px; --side-w-min: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F3F1EC;
+  --surface: #FFFFFF;
+  --surface-2: #F8F7F4;
+  --surface-3: #ECE9E2;
+  --line: rgba(16,16,16,.08);
+  --line-strong: rgba(16,16,16,.18);
+  --text: #16161A;
+  --text-2: #4C4C55;
+  --text-3: #80808A;
+  --accent: #9A7A42;
+  --accent-ink: #FFFFFF;
+  --champagne-soft: rgba(154,122,66,.14);
+  --good: #237A5F; --warn: #9C6F14; --bad: #A3404E; --info: #3C6AA6;
+  --emerald-soft: rgba(35,122,95,.14); --burgundy-soft: rgba(163,64,78,.12); --amber-soft: rgba(156,111,20,.14);
+  --s1: #9A7A42; --s2: #237A5F; --s3: #3C6AA6; --s4: #A3404E; --s5: #6D55B8;
+  --shadow: 0 1px 2px rgba(16,16,16,.06), 0 8px 24px rgba(16,16,16,.06);
+}
